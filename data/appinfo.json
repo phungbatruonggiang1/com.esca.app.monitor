@@ -1,0 +1,8 @@
+{
+  "id": "vn.sparc.esca.monitor",
+  "title": "Sound Monitor",
+  "type": "native",
+  "main": "/usr/bin/esca-monitor",
+  "user": "weston",
+  "removable": false
+}
