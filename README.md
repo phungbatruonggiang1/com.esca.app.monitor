@@ -2,16 +2,16 @@
 
 Switch anomalous sound detection on, and watch what it hears.
 
-A Wayland client of `libesca-ui`, talking to `esca-anomalyd` over D-Bus.
+A Flutter application, talking to `esca-anomalyd` over D-Bus.
 
 ## One verdict is a coin flip; the strip is the evidence
 
-The banner says NORMAL or ABNORMAL, and the whole screen turns dark red
-when it is the latter. Underneath, a strip of recent scores with the
+The verdict reads **Bình thường** or **Bất thường** (normal, abnormal), and the
+whole screen leans red while it is the latter. Underneath, a strip of recent scores with the
 threshold drawn across it as a dotted line.
 
 The strip matters more than the banner. A score sitting near the threshold
-will cross it at random, so a single ABNORMAL means very little; a column
+will cross it at random, so a single abnormal verdict means very little; a column
 of bars climbing past the line over half a minute means something. Showing
 only the current verdict would invite people to act on noise.
 
@@ -29,18 +29,37 @@ The switch starts in whatever state the service is actually in, not off:
 `esca-anomalyd` may already be running from a previous session, and a
 toggle that lies about what it controls is worse than no toggle.
 
-## NO SIGNAL is not NORMAL
+## No signal is not normal
 
 A verdict is expected about every two seconds. If fifteen pass without
-one, the banner says **NO SIGNAL** rather than continuing to show the last
+one, the verdict reads **Mất tín hiệu** (no signal) rather than continuing to show the last
 verdict as though it were current. The most dangerous failure for this
 kind of display is quietly showing stale good news.
 
 ## Layout
 
-    src/main.cpp        the loop, the drawing, the D-Bus calls
-    data/appinfo.json   what esca-appmanager reads to launch this
+    lib/anomaly.dart         the service over D-Bus, and the screen's state
+    lib/monitor_screen.dart  verdict, history chart, recent alarms
+    lib/kit/                 the shared ESCA look
+    data/appinfo.json        what esca-appmanager reads to launch this
 
-Launch: `esca-appctl launch vn.sparc.esca.monitor`, or by hand with
-`XDG_RUNTIME_DIR=/run WAYLAND_DISPLAY=wayland-0 esca-monitor`.
-`--scale N` makes everything larger on a small panel.
+Launch: `esca-appctl launch vn.sparc.esca.monitor`, or press its tile in
+ESCA Home. Leaving the screen does not switch detection off; the power
+button does.
+
+## Building and testing on the development host
+
+    flutter pub get
+    flutter analyze
+    flutter test
+
+The tests drive the screen against a fake service, so they need neither the
+board nor the bus. `pubspec.lock` is committed: the Yocto build resolves the
+same package versions the tests ran against.
+
+On the board the bundle is built by its recipe in `meta-sparc-esca`
+(`esca-flutter-app.inc`), run by `ivi-homescreen` inside the Weston session,
+and started by `esca-appmanagerd` through the launcher in `/usr/bin`.
+
+`lib/kit/` is the shared ESCA look, copied identically into every
+application. Change one copy, copy it to the others.
