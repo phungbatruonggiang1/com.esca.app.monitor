@@ -68,24 +68,24 @@ void monitorTest(
 
 void main() {
   monitorTest('starts in the state the service is really in', (tester, backend, c) async {
-    expect(find.text('Đang lắng nghe'), findsOneWidget);
-    expect(find.text('Tắt giám sát'), findsOneWidget);
+    expect(find.text('Listening'), findsOneWidget);
+    expect(find.text('Stop monitoring'), findsOneWidget);
   }, running: true);
 
   monitorTest('the power button switches detection on', (tester, backend, c) async {
-    expect(find.text('Đã tắt'), findsOneWidget);
-    await tester.tap(find.text('Bật giám sát'));
+    expect(find.text('Off'), findsOneWidget);
+    await tester.tap(find.text('Start monitoring'));
     await tester.pump();
     expect(backend.running, isTrue);
-    expect(find.text('Đang lắng nghe'), findsOneWidget);
+    expect(find.text('Listening'), findsOneWidget);
   });
 
   monitorTest('a refusal is shown', (tester, backend, c) async {
     backend.refuse = 'ESCA_SERVER is not set';
-    await tester.tap(find.text('Bật giám sát'));
+    await tester.tap(find.text('Start monitoring'));
     await tester.pump();
     expect(find.text('ESCA_SERVER is not set'), findsOneWidget);
-    expect(find.text('Đã tắt'), findsOneWidget);
+    expect(find.text('Off'), findsOneWidget);
   });
 
   monitorTest('verdicts drive the banner and the alarm list', (tester, backend, c) async {
@@ -93,23 +93,23 @@ void main() {
     // the headline is what only the verdict card says.
     backend.emit(0.30);
     await tester.pump(const Duration(milliseconds: 400));
-    expect(find.text('Âm thanh của máy nằm trong ngưỡng bình thường.'), findsOneWidget);
+    expect(find.text('The machine sounds the way it should.'), findsOneWidget);
 
     backend.emit(0.42, seq: 2);
     await tester.pump(const Duration(milliseconds: 400));
-    expect(find.text('Phát hiện tiếng động bất thường — hãy kiểm tra máy.'), findsOneWidget);
-    expect(find.text('phân đoạn #2'), findsOneWidget);
+    expect(find.text('Abnormal sound detected — check the machine.'), findsOneWidget);
+    expect(find.text('segment #2'), findsOneWidget);
   }, running: true);
 
   var now = DateTime(2026, 10, 20, 12);
   monitorTest('a quiet service reads as no signal, never as normal', (tester, backend, c) async {
     backend.emit(0.30, at: now);
     await tester.pump(const Duration(milliseconds: 400));
-    expect(find.text('Âm thanh của máy nằm trong ngưỡng bình thường.'), findsOneWidget);
+    expect(find.text('The machine sounds the way it should.'), findsOneWidget);
 
     now = now.add(const Duration(seconds: 16));
     await tester.pump(const Duration(seconds: 1));
     await tester.pump(const Duration(milliseconds: 400));
-    expect(find.text('Mất tín hiệu'), findsOneWidget);
+    expect(find.text('No signal'), findsOneWidget);
   }, running: true, clock: () => now);
 }

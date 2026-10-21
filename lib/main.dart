@@ -21,7 +21,7 @@ class MonitorApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Giám sát âm thanh',
+      title: 'Sound Monitor',
       debugShowCheckedModeBanner: false,
       theme: escaTheme(),
       home: MonitorScreen(controller: controller, onBack: onBack),

@@ -190,7 +190,7 @@ class MonitorController extends ChangeNotifier {
       _running = state.running;
       _model = state.model;
     } catch (e) {
-      _error = 'Không liên lạc được esca-anomalyd. Dịch vụ đã được bật chưa?';
+      _error = 'Cannot reach esca-anomalyd. Is the service running?';
     }
     notifyListeners();
   }
@@ -209,7 +209,7 @@ class MonitorController extends ChangeNotifier {
         _error = failure;
       }
     } catch (e) {
-      _error = 'Không liên lạc được esca-anomalyd';
+      _error = 'Cannot reach esca-anomalyd';
     }
     _busy = false;
     notifyListeners();

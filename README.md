@@ -6,7 +6,7 @@ A Flutter application, talking to `esca-anomalyd` over D-Bus.
 
 ## One verdict is a coin flip; the strip is the evidence
 
-The verdict reads **Bình thường** or **Bất thường** (normal, abnormal), and the
+The verdict reads **Normal** or **Abnormal**, and the
 whole screen leans red while it is the latter. Underneath, a strip of recent scores with the
 threshold drawn across it as a dotted line.
 
@@ -32,7 +32,7 @@ toggle that lies about what it controls is worse than no toggle.
 ## No signal is not normal
 
 A verdict is expected about every two seconds. If fifteen pass without
-one, the verdict reads **Mất tín hiệu** (no signal) rather than continuing to show the last
+one, the verdict reads **No signal** rather than continuing to show the last
 verdict as though it were current. The most dangerous failure for this
 kind of display is quietly showing stale good news.
 

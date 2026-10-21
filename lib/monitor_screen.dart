@@ -17,16 +17,16 @@ class _Look {
 }
 
 const _looks = {
-  MonitorPhase.off: _Look(EscaColors.textFaint, Icons.power_settings_new_rounded, 'Đã tắt',
-      'Bật giám sát để bắt đầu lắng nghe máy.'),
-  MonitorPhase.listening: _Look(EscaColors.info, Icons.hearing_rounded, 'Đang lắng nghe',
-      'Đang chờ kết quả phân tích đầu tiên từ máy chủ AI…'),
-  MonitorPhase.normal: _Look(EscaColors.good, Icons.check_circle_rounded, 'Bình thường',
-      'Âm thanh của máy nằm trong ngưỡng bình thường.'),
-  MonitorPhase.abnormal: _Look(EscaColors.bad, Icons.warning_rounded, 'Bất thường',
-      'Phát hiện tiếng động bất thường — hãy kiểm tra máy.'),
-  MonitorPhase.noSignal: _Look(EscaColors.warn, Icons.wifi_off_rounded, 'Mất tín hiệu',
-      'Không có kết quả trong 15 giây. Kiểm tra kết nối tới máy chủ AI.'),
+  MonitorPhase.off: _Look(EscaColors.textFaint, Icons.power_settings_new_rounded, 'Off',
+      'Turn monitoring on to start listening to the machine.'),
+  MonitorPhase.listening: _Look(EscaColors.info, Icons.hearing_rounded, 'Listening',
+      'Waiting for the first verdict from the AI server…'),
+  MonitorPhase.normal: _Look(EscaColors.good, Icons.check_circle_rounded, 'Normal',
+      'The machine sounds the way it should.'),
+  MonitorPhase.abnormal: _Look(EscaColors.bad, Icons.warning_rounded, 'Abnormal',
+      'Abnormal sound detected — check the machine.'),
+  MonitorPhase.noSignal: _Look(EscaColors.warn, Icons.wifi_off_rounded, 'No signal',
+      'No verdict for 15 seconds. Check the link to the AI server.'),
 };
 
 class MonitorScreen extends StatelessWidget {
@@ -56,10 +56,10 @@ class MonitorScreen extends StatelessWidget {
                     EscaTopBar(
                       icon: Icons.graphic_eq_rounded,
                       color: EscaColors.violet,
-                      title: 'Giám sát âm thanh',
+                      title: 'Sound Monitor',
                       subtitle: controller.model.isEmpty
-                          ? 'Phát hiện âm thanh bất thường của máy'
-                          : 'Mô hình ${controller.model}',
+                          ? 'Anomalous machine sound detection'
+                          : 'Model ${controller.model}',
                       onBack: onBack,
                       trailing: [_PowerButton(controller: controller)],
                     ),
@@ -116,7 +116,7 @@ class _PowerButton extends StatelessWidget {
     final icon = controller.busy
         ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2.4))
         : Icon(on ? Icons.stop_circle_outlined : Icons.play_arrow_rounded);
-    final label = Text(on ? 'Tắt giám sát' : 'Bật giám sát');
+    final label = Text(on ? 'Stop monitoring' : 'Start monitoring');
     const padding = EdgeInsets.symmetric(horizontal: 26, vertical: 18);
     const shape = StadiumBorder();
 
@@ -161,7 +161,7 @@ class _VerdictCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('TRẠNG THÁI HIỆN TẠI', style: text.labelSmall),
+          Text('CURRENT STATE', style: text.labelSmall),
           const Spacer(),
           Row(
             children: [
@@ -295,7 +295,7 @@ class _ScoreGauge extends StatelessWidget {
       children: [
         Row(
           children: [
-            Text('Điểm bất thường', style: text.bodyMedium?.copyWith(color: EscaColors.textDim)),
+            Text('Anomaly score', style: text.bodyMedium?.copyWith(color: EscaColors.textDim)),
             const Spacer(),
             Text(v == null ? '—' : score.toStringAsFixed(4),
                 style: text.titleLarge
@@ -335,10 +335,10 @@ class _ScoreGauge extends StatelessWidget {
                   child: const ColoredBox(color: EscaColors.text),
                 ),
                 Positioned(
-                  left: w * thresholdT - 40,
+                  left: w * thresholdT - 60,
                   top: 22,
-                  width: 80,
-                  child: Text('ngưỡng ${threshold.toStringAsFixed(3)}',
+                  width: 120,
+                  child: Text('threshold ${threshold.toStringAsFixed(3)}',
                       textAlign: TextAlign.center,
                       style: text.labelSmall?.copyWith(letterSpacing: 0)),
                 ),
@@ -384,7 +384,7 @@ class _Metrics extends StatelessWidget {
           children: [
             Expanded(
               child: MetricTile(
-                label: 'Suy luận',
+                label: 'Inference',
                 icon: Icons.timer_outlined,
                 value: latest == null ? '—' : latest.inferenceMs.toStringAsFixed(0),
                 unit: 'ms',
@@ -393,7 +393,7 @@ class _Metrics extends StatelessWidget {
             const SizedBox(width: 16),
             Expanded(
               child: MetricTile(
-                label: 'Phân đoạn',
+                label: 'Segments',
                 icon: Icons.segment_rounded,
                 value: '${controller.verdictCount}',
               ),
@@ -405,7 +405,7 @@ class _Metrics extends StatelessWidget {
           children: [
             Expanded(
               child: MetricTile(
-                label: 'Bất thường',
+                label: 'Abnormal',
                 icon: Icons.warning_amber_rounded,
                 value: '${controller.alarmCount}',
                 color: controller.alarmCount > 0 ? EscaColors.bad : EscaColors.text,
@@ -414,7 +414,7 @@ class _Metrics extends StatelessWidget {
             const SizedBox(width: 16),
             Expanded(
               child: MetricTile(
-                label: 'Tỉ lệ bất thường',
+                label: 'Abnormal rate',
                 icon: Icons.percent_rounded,
                 value: rate,
                 unit: rate == '—' ? '' : '%',
@@ -443,15 +443,15 @@ class _HistoryCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              Text('Lịch sử điểm số', style: text.titleMedium),
+              Text('Score history', style: text.titleMedium),
               const SizedBox(width: 12),
-              Text('~6 phút gần nhất', style: text.bodySmall),
+              Text('last ~6 minutes', style: text.bodySmall),
               const Spacer(),
-              const _Legend(color: EscaColors.good, label: 'Bình thường'),
+              const _Legend(color: EscaColors.good, label: 'Normal'),
               const SizedBox(width: 18),
-              const _Legend(color: EscaColors.bad, label: 'Bất thường'),
+              const _Legend(color: EscaColors.bad, label: 'Abnormal'),
               const SizedBox(width: 18),
-              const _Legend(color: EscaColors.textDim, label: 'Ngưỡng', dashed: true),
+              const _Legend(color: EscaColors.textDim, label: 'Threshold', dashed: true),
             ],
           ),
           const SizedBox(height: 20),
@@ -460,8 +460,8 @@ class _HistoryCard extends StatelessWidget {
                 ? Center(
                     child: Text(
                       controller.running
-                          ? 'Chưa có kết quả nào — mỗi phân đoạn dài 2 giây.'
-                          : 'Lịch sử bắt đầu khi bật giám sát.',
+                          ? 'No verdicts yet — each segment is 2 seconds long.'
+                          : 'History starts when monitoring is turned on.',
                       style: text.bodyMedium?.copyWith(color: EscaColors.textFaint),
                     ),
                   )
@@ -594,7 +594,7 @@ class _AlarmsCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text('Cảnh báo gần đây', style: text.titleMedium),
+          Text('Recent alarms', style: text.titleMedium),
           const SizedBox(height: 8),
           Expanded(
             child: alarms.isEmpty
@@ -604,7 +604,7 @@ class _AlarmsCard extends StatelessWidget {
                       children: [
                         const Icon(Icons.verified_outlined, color: EscaColors.textFaint),
                         const SizedBox(width: 10),
-                        Text('Chưa có cảnh báo nào',
+                        Text('No alarms yet',
                             style: text.bodyMedium?.copyWith(color: EscaColors.textFaint)),
                       ],
                     ),
@@ -626,9 +626,9 @@ class _AlarmsCard extends StatelessWidget {
                                 style: text.bodyLarge
                                     ?.copyWith(fontFeatures: const [FontFeature.tabularFigures()])),
                             const SizedBox(width: 16),
-                            Text('phân đoạn #${a.sequence}', style: text.bodySmall),
+                            Text('segment #${a.sequence}', style: text.bodySmall),
                             const Spacer(),
-                            Text('điểm ${a.score.toStringAsFixed(4)}',
+                            Text('score ${a.score.toStringAsFixed(4)}',
                                 style: text.bodyMedium?.copyWith(color: EscaColors.bad)),
                           ],
                         ),
