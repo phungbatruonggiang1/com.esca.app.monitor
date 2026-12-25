@@ -1,6 +1,6 @@
 {
   "id": "vn.sparc.esca.monitor",
-  "title": "Sound Monitor",
+  "title": "Anomaly Detection",
   "type": "native",
   "main": "/usr/bin/esca-monitor",
   "user": "weston",

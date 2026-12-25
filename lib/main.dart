@@ -1,30 +1,44 @@
+// ESCA Anomaly Detection (design board 6): esca-anomalyd's verdicts on a
+// machine's sound, its events with their audio, and teaching the model.
+
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 
-import 'anomaly.dart';
-import 'kit/theme.dart';
-import 'kit/widgets.dart';
-import 'monitor_screen.dart';
+import 'anomaly_screen.dart';
+import 'backend.dart';
+import 'controller.dart';
+import 'kit/kit.dart';
 
 void main() {
-  runApp(MonitorApp(controller: MonitorController(DBusAnomalyBackend())));
+  final bus = escaBus();
+  final c = AnomalyController(DBusAnomalyBackend(bus));
+  runApp(AnomalyApp(controller: c, status: DBusStatusSource(client: bus), ready: c.start(), tokens: tokensFor(Platform.environment['ESCA_THEME']), initial: _tabFrom(Platform.environment['ESCA_TAB'])));
 }
 
-class MonitorApp extends StatelessWidget {
-  const MonitorApp({super.key, required this.controller, this.onBack = closeApplication});
+class AnomalyApp extends StatelessWidget {
+  const AnomalyApp({super.key, required this.controller, required this.status, required this.ready, this.tokens = EscaTokens.dark, this.initial = ATab.now, this.now});
 
-  final MonitorController controller;
-
-  /// Leaving does not switch detection off: whether the machine is watched
-  /// is decided by the power button, not by which screen is in front.
-  final VoidCallback onBack;
+  final AnomalyController controller;
+  final StatusSource status;
+  final Future<void> ready;
+  final EscaTokens tokens;
+  final ATab initial;
+  final DateTime? now;
 
   @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Sound Monitor',
-      debugShowCheckedModeBanner: false,
-      theme: escaTheme(),
-      home: MonitorScreen(controller: controller, onBack: onBack),
-    );
-  }
+  Widget build(BuildContext context) => MaterialApp(
+        title: 'Anomaly Detection',
+        debugShowCheckedModeBanner: false,
+        theme: escaTheme(tokens),
+        home: EscaSplashGate(
+          ready: ready,
+          splash: EscaAppSplash(title: 'Anomaly Detection', icon: Icons.graphic_eq, waitingFor: 'Connecting to the microphone', iconBackground: tokens.tamber, iconColor: tokens.wat),
+          child: AnomalyScreen(c: controller, status: status, initial: initial, now: now),
+        ),
+      );
 }
+
+/// The tab to open on, by name (ESCA_TAB=live): for screenshots and for
+/// other applications that start this one on a given screen.
+ATab _tabFrom(String? name) => ATab.values.where((t) => t.name == name).firstOrNull ?? ATab.values.first;

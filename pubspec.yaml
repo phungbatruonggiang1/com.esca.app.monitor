@@ -1,7 +1,7 @@
 name: esca_monitor
-description: ESCA sound monitor -- switch anomalous sound detection on and watch what it hears.
+description: "ESCA Anomaly Detection: listens to a machine, scores each segment against its normal sound, and keeps the events with their audio."
 publish_to: none
-version: 0.2.0
+version: 0.3.0
 
 environment:
   sdk: ">=3.6.0 <4.0.0"
